@@ -1,5 +1,6 @@
-<script>
-
+<script setup>
+import CommonAside from '../components/CommonAside.vue';
+import CommonHeader from '../components/CommonHeader.vue';
 </script>
 
 
@@ -8,16 +9,20 @@
     <el-container class="lay-container">
       <!-- 自定义左侧的组件 -->
       <common-aside/>
+       <!-- <CommonAside/> -->
+     
+     
       <el-container>
         <el-header class="el-header">
             <common-header/>
+            
         </el-header>
         <el-main class="right-main">
           main
         </el-main>
       </el-container>
     </el-container>
-    我是main组件
+    
   </div>
 </template>
 
@@ -29,7 +34,9 @@
   
 }
 .el-header {
+  
   background-color: #333;
+  
 }
 </style>>
 
