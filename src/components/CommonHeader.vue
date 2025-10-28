@@ -2,7 +2,7 @@
  <div class="header">
     <div class="l-content">
         <!-- 按钮图标 -->
-        <el-button size="small">
+        <el-button size="small" @click="handle">
             <!-- <component :is="menu" ></component> -->
             <el-icon><Menu /></el-icon>
         </el-button>
@@ -36,6 +36,8 @@
 </template>
 
 <script setup>
+import {useAllDataStore} from '../stores/index'
+const store = useAllDataStore()
 import { ref } from 'vue'
 const getImageUrl = (user)=>{
     // 引用动态图片资源
@@ -85,7 +87,9 @@ const list =ref([
             ]
         }
 ])
-
+const handle = ()=>{
+    store.state.isCollapse = !store.state.isCollapse
+}
 </script>
 
 

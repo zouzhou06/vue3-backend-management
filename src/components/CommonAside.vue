@@ -1,10 +1,12 @@
 <template>
- <el-aside>
+ <el-aside :width="width">
     <el-menu
     background-color="#545c64"
     text-color="#fff"
+    :collapse="isCollapse"
   >
-    <h3>通用后台管理系统</h3>
+    <h3 v-show="!isCollapse">通用后台管理系统</h3>
+    <h3 v-show="isCollapse">后台</h3>
     <el-menu-item 
     v-for="item in noChildren"
     :index="item.path"
@@ -46,6 +48,8 @@
 
 
 <script setup>
+import {useAllDataStore} from '../stores/index'
+
 import { computed,ref } from 'vue';
 
 
@@ -95,7 +99,9 @@ const list =ref([
 ])
 const noChildren = computed(()=>list.value.filter(item => !item.children))
 const hasChildren = computed(()=>list.value.filter(item => item.children))
-
+const store = useAllDataStore()
+const isCollapse = computed(()=>store.state.isCollapse)
+const width = computed(()=>store.state.isCollapse ? '64px' : '180px')
 const clickMenu = ()=>{
     router.push(item.path)
 }
