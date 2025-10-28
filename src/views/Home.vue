@@ -1,8 +1,9 @@
 <script setup>
+
 const getImageUrl = (user)=>{
     return new URL(`../assets/images/${user}.png`,import.meta.url).href
 }
-import { ref } from 'vue'
+import { ref,getCurrentInstance,onMounted } from 'vue'
 const tableData = ref([
     {
       name: "Java",
@@ -17,14 +18,22 @@ const tableData = ref([
       totalBuy: 300,
     }
 ])
-
+// 获取getCurrentInstance实例
+const { proxy } = getCurrentInstance() 
 const tableLabel = ref({
     name: "课程",
     todayBuy: "今日购买",
     monthBuy: "本月购买",
     totalBuy: "总购买",
 })
+// axios请求
 
+
+const getTableData = async()=>{
+   const data = await proxy.$api.getTableData()
+   tableData.value = data.tableData
+}
+onMounted(()=>{getTableData()})
 </script>
 
 <template>
