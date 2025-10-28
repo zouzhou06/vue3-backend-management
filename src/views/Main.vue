@@ -1,6 +1,7 @@
 <script setup>
 import CommonAside from '../components/CommonAside.vue';
 import CommonHeader from '../components/CommonHeader.vue';
+
 </script>
 
 
@@ -18,7 +19,7 @@ import CommonHeader from '../components/CommonHeader.vue';
             
         </el-header>
         <el-main class="right-main">
-          main
+          <router-view></router-view>
         </el-main>
       </el-container>
     </el-container>
