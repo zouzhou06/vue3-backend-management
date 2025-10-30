@@ -1,6 +1,10 @@
 import axios from "axios";
-const service = axios.create()
+const service = axios.create({
+    // baseURL:config.baseApi
+})
 import { ElMessage } from "element-plus";
+
+import config from "../config/index";
 // 添加请求拦截器
 service.interceptors.request.use(function (config) {
     // 在发送请求之前做些什么
@@ -13,6 +17,8 @@ service.interceptors.request.use(function (config) {
 // 添加响应拦截器
 service.interceptors.response.use(function (res) {
     const {code,data,msg} = res.data
+    
+    
     if(code === 200) {
         return data
     }
@@ -26,6 +32,24 @@ service.interceptors.response.use(function (res) {
     // request
     function request(options) {
         options.method = options.method || 'get';
+        // 关于get请求参数的调整
+        if(options.method.toLowerCase() === 'get') {
+          options.params = options.data
+        }
+        // 对mock开关做一个处理
+        let isMock = config.mock
+        if( options.mock !== undefined) {
+          isMock = options.mock
+        }
+        
+        // 针对环境做一个处理
+        if(config.env === "prod") {
+          service.defaults.baseURL = config.baseApi
+        }
+        else {
+          service.defaults.baseURL = isMock ? config.mockApi : config.baseApi
+        }
+
         return service(options)
     }
     export default request

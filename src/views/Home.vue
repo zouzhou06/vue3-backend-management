@@ -1,39 +1,34 @@
 <script setup>
-
+import { ref,getCurrentInstance,onMounted } from 'vue'
 const getImageUrl = (user)=>{
     return new URL(`../assets/images/${user}.png`,import.meta.url).href
 }
-import { ref,getCurrentInstance,onMounted } from 'vue'
-const tableData = ref([
-    {
-      name: "Java",
-      todayBuy: 100,
-      monthBuy: 200,
-      totalBuy: 300,
-    },
-    {
-      name: "Python",
-      todayBuy: 100,
-      monthBuy: 200,
-      totalBuy: 300,
-    }
-])
 // 获取getCurrentInstance实例
 const { proxy } = getCurrentInstance() 
+const tableData = ref([
+])
+const countData = ref([])
+
 const tableLabel = ref({
     name: "课程",
     todayBuy: "今日购买",
     monthBuy: "本月购买",
     totalBuy: "总购买",
 })
-// axios请求
-
 
 const getTableData = async()=>{
    const data = await proxy.$api.getTableData()
-   tableData.value = data.tableData
+   console.log(data,'1111');
+   tableData.value = data
+   
+   
 }
-onMounted(()=>{getTableData()})
+const getCountData = async()=>{
+    const data =await proxy.$api.getCountData()
+    countData.value = data
+    console.log(data,'2222');
+}
+onMounted(()=>{getTableData(),getCountData()})
 </script>
 
 <template>
@@ -70,6 +65,21 @@ onMounted(()=>{getTableData()})
         
   </el-table>
      </el-card>
+    </el-col>
+    <el-col :span="16" style="margin-top:20px;">
+        <div class="num">
+        <el-card
+            :body-style="{display:'flex',padding:0}"
+            v-for="item in countData"
+            :key="item.name"
+            >
+            <component :is="item.icon" class="icons" :style="{background:item.color}"></component>
+            <div class="detail">
+                <p class="num">￥{{ item.value }}</p>
+                <p class="txt">￥{{ item.name }}</p>
+            </div>
+        </el-card>
+        </div>
     </el-col>
   </el-row>
 </template>
@@ -120,6 +130,44 @@ onMounted(()=>{getTableData()})
     .table {
         margin-top: 20px;
     }
-}
+    .num {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        .el-card {
+            width: 32%;
+            margin-bottom: 20px;
+            .icons {
+                width: 80px;
+                height: 80px;
+                font-size: 30px;
+                text-align: center;
+                line-height: 80px;
+                color: #fff;
+                
+            }
+            .detail {
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-content: center;
+                .num {
+                    font-size: 30px;
+                    margin-bottom: 10px;
+                }
+                .txt {
+                    font-size: 15px;
+                    margin-bottom: 10px;
+                    text-align: center;
+                    color:#999
+                }
+            }
+        }
+
+    }
+    }
+    
+   
+
 
 </style>
