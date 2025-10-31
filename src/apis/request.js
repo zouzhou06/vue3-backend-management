@@ -1,6 +1,6 @@
 import axios from "axios";
 const service = axios.create({
-    // baseURL:config.baseApi
+    baseURL:config.baseApi
 })
 import { ElMessage } from "element-plus";
 

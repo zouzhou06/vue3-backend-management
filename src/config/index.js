@@ -5,7 +5,8 @@ const EnvConfig = {
     // 开发环境
     development:{
         baseApi:'/api',
-        mockApi:'https://apifoxmock.com/m1/4068509-0-default/api/'
+        // mock:'https://apifoxmock.com/m1/4068509-0-default/api/',
+        mockApi:'/'
     },
     // 测试环境
     test:{

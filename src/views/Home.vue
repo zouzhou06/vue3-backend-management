@@ -80,7 +80,7 @@ const observer = ref(null)
 const getTableData = async()=>{
    const data = await proxy.$api.getTableData()
    console.log(data,'11');
-   tableData.value = data
+   tableData.value = data.tableData
    
    
 }
