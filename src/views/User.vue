@@ -1,15 +1,49 @@
 <script setup>
 import { ref,getCurrentInstance,onMounted, reactive } from 'vue'
+
 const handleClick = () => {
   console.log('click')
 }
 const tableData = ref([])
 const {proxy} = getCurrentInstance()
 const getUserData = async()=>{
-  const res = await proxy.$api.getUserData()
-  tableData.value = res.list
+  const res = await proxy.$api.getUserData(config)
+  console.log(config,'666');
+  
+  tableData.value = res.list.map(item=>({
+    ...item,
+    sexLabel:item.sex === 1 ? '男':'女'
+    
+  })
+  
+    
+  )
+  config.total = res.count
+
+
   console.log(res,'444');
   
+}
+const formInline = reactive({
+  keyWord:''
+})
+const config = reactive({
+  name:'',
+  total:0,
+  page:1
+})
+
+const handleSearch = ()=>{
+  config.name = formInline.keyWord
+  getUserData()
+}
+const handleChange = (page)=>{
+  console.log('777',page);
+  config.page = page
+  
+  
+  getUserData()
+
 }
 const tableLabel = reactive([
   {
@@ -43,15 +77,16 @@ onMounted(()=>{getUserData()})
   <div class="user-header">
     <el-button type="primary">+新增</el-button>
     <!-- 表单 -->
-    <el-form :inline="true">
+    <el-form :inline="true" :model="formInline">
       <el-form-item label="请输入">
-        <el-input placeholder="请输入用户名"></el-input>
+        <el-input placeholder="请输入用户名" v-model="formInline.keyWord"></el-input>
       </el-form-item>
 
       <el-form-item>
-        <el-button type="primary">搜索</el-button>
+        <el-button type="primary" @click="handleSearch">搜索</el-button>
       </el-form-item>
     </el-form>
+   
   </div>
 
   <div class="table">
@@ -63,6 +98,7 @@ onMounted(()=>{getUserData()})
       :label="item.label"
       :width="item.width ?item.width : 125"
       
+      
       />
       
       <el-table-column fixed="right" label="Operations" min-width="120">
@@ -73,6 +109,14 @@ onMounted(()=>{getUserData()})
       </el-table-column>
     </el-table>
 
+    <!-- 分页 -->
+    <el-pagination 
+    background 
+    layout="prev, pager, next" 
+    :total="config.total" 
+    @current-change="handleChange"
+    />
+    
   </div>
 
   
@@ -82,9 +126,21 @@ onMounted(()=>{getUserData()})
 
 
 <style scoped lang="less">
-.user-header {
-  display: flex;
-  justify-content: space-between;
+.table {
+   width: 100%;
+  //  background-color: red;
+   height: 520px;
+   position: relative;
+   .el-pagination {
+     position: absolute;
+     bottom: 70px;
+     z-index: 100;
+     right: 20px;
+    
+    
+   }
+   
+  
 }
 </style>
 

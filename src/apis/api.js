@@ -1,3 +1,4 @@
+import config from "../config";
 import request from "./request";
 
 export default {
@@ -19,10 +20,11 @@ export default {
             method:'get',
         })
     },
-    getUserData() {
+    getUserData(data) {
         return request({
-            url:'/home/getUserData',
+            url:'/api/home/getUserData',
             method:'get',
+            data,
             
             
         })

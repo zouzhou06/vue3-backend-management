@@ -35,6 +35,8 @@ service.interceptors.response.use(function (res) {
         // 关于get请求参数的调整
         if(options.method.toLowerCase() === 'get') {
           options.params = options.data
+          
+          
         }
         // 对mock开关做一个处理
         let isMock = config.mock
