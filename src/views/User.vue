@@ -1,7 +1,7 @@
 <script setup>
 import { ref,getCurrentInstance,onMounted, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-
+import dayjs from 'dayjs'
 
 const handleClick = () => {
   console.log('click')
@@ -96,7 +96,7 @@ const tableLabel = reactive([
     width:400
   },
 ])
-const dialogVisible = ref(true)
+const dialogVisible = ref(false)
 const action = ref("add")
 const formUser = reactive({
   sex:'1'
@@ -142,9 +142,44 @@ const rules = reactive({
 })
 const handleClose = ()=>{
   dialogVisible.value = false
+  userForm.value.resetFields()
 }
 const handleCancel = ()=>{
   dialogVisible.value = false
+  userForm.value.resetFields()
+}
+// 新增
+const handleAdd = ()=>{
+  dialogVisible.value = true
+  action.value = 'add'
+}
+const userForm = ref(null)
+const onSubmit = ()=>{
+  userForm.value.validate(async(valid)=>{
+    if(!valid) return
+    if(formUser.birth instanceof Date) {
+      
+      
+      formUser.birth = dayjs(formUser.birth).format('YYYY-MM-DD')
+      try {
+        await proxy.$api.addUser(formUser)
+        ElMessage({
+          type:'success',
+          message:'新增成功！'
+        })
+        dialogVisible.value = false
+        userForm.value.resetFields()
+        getUserData()
+      }
+      catch(err) {
+        ElMessage({
+          type:'error',
+          message:'新增失败！'
+        })
+      }
+    }
+    
+  })
 }
 onMounted(()=>{getUserData()})
 </script>
@@ -152,9 +187,9 @@ onMounted(()=>{getUserData()})
 
 <template>
   <div class="user-header">
-    <el-button type="primary">+新增</el-button>
+    <el-button type="primary" @click="handleAdd">+新增</el-button>
     <!-- 表单 -->
-    <el-form :inline="true" :model="formInline">
+    <el-form :inline="true" :model="formInline" ref="searchForm">
       <el-form-item label="请输入">
         <el-input placeholder="请输入用户名" v-model="formInline.keyWord"></el-input>
       </el-form-item>
@@ -223,10 +258,10 @@ onMounted(()=>{getUserData()})
           </el-col>
 
           <el-col :span="12">
-            <el-form-item label="出生日期" prop="birth" v-model="formUser.birth">
+            <el-form-item label="出生日期" prop="birth">
               <!-- 坑4 -->
               <el-date-picker
-                v-model="a"
+                v-model="formUser.birth"
                 type="date"
                 placeholder="请输入"
                 style="width: 100%"

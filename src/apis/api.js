@@ -38,4 +38,11 @@ export default {
             
         })
     },
+    addUser(params) {
+    return request({
+      url: '/api/user/addUser',
+      method: 'post',
+      data: params
+    })
+  },
 }
