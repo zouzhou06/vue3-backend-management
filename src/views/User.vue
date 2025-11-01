@@ -1,5 +1,7 @@
 <script setup>
 import { ref,getCurrentInstance,onMounted, reactive } from 'vue'
+import { ElMessage, ElMessageBox } from 'element-plus'
+
 
 const handleClick = () => {
   console.log('click')
@@ -45,6 +47,31 @@ const handleChange = (page)=>{
   getUserData()
 
 }
+// 删除
+const handleDelete = (row)=>{
+  console.log(proxy.$api.deleteUser);
+  
+  ElMessageBox.confirm(
+    '确认删除吗？',
+    '警告！',
+    {
+      // confirmButtonText: '确认',
+      // cancelButtonText: '取消',
+      type: 'warning',
+    }
+  ).then(async()=>{
+    await proxy.$api.deleteUser({id:row.id})
+     ElMessage({
+        // showClose:true,
+        type: 'success',
+        message: '删除成功！',
+      })
+      getUserData()
+  })
+  
+    
+  }
+
 const tableLabel = reactive([
   {
     prop:'name',
@@ -69,6 +96,56 @@ const tableLabel = reactive([
     width:400
   },
 ])
+const dialogVisible = ref(true)
+const action = ref("add")
+const formUser = reactive({
+  sex:'1'
+})
+
+const rules = reactive({
+  name: [
+    { required: true, message: '姓名是必填项', trigger: 'blur' },
+    { min: 3, max: 5, message: '请输入3-5个字符', trigger: 'blur' },
+  ],
+  sex: [
+    {
+      required: true,
+      message: '性别是必选项',
+      trigger: 'change',
+    },
+  ],
+  
+  birth: [
+    {
+      type: 'date',
+      required: true,
+      message: '出生日期是必填项',
+      trigger: 'change',
+    },
+  ],
+ 
+  addr: [
+    {
+      required: true,
+      message: '地址是必填项',
+      trigger: 'blur',
+    },
+  ],
+  age: [
+    {
+      required: true,
+      message: '年龄是必填项',
+      trigger: 'blur',
+    },
+  ],
+  
+})
+const handleClose = ()=>{
+  dialogVisible.value = false
+}
+const handleCancel = ()=>{
+  dialogVisible.value = false
+}
 onMounted(()=>{getUserData()})
 </script>
 
@@ -102,12 +179,80 @@ onMounted(()=>{getUserData()})
       />
       
       <el-table-column fixed="right" label="Operations" min-width="120">
-        <template #default>
+        <template #default="scope">
           <el-button type="primary" size="small" @click="handleClick">编辑</el-button>
-          <el-button  type="danger" size="small">删除</el-button>
+          <el-button  type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>
+
+    <!-- 弹窗新增 -->
+    <el-dialog
+    v-model="dialogVisible"
+    :title="action === 'add' ? '新增用户' : '编辑用户'"
+    width="35%"
+    :before-close="handleClose"
+    >
+
+    <el-form :model="formUser" :rules="rules" ref="userForm">
+      <el-row>
+        <el-col :span="12">
+          <el-form-item label="姓名" prop="name">
+            <!-- 坑1 -->
+            <el-input placeholder="请输入姓名" v-model="formUser.name"></el-input>
+          </el-form-item>
+        </el-col>
+
+        <el-col :span="12">
+          <el-form-item label="年龄" prop="age">
+            <!-- 坑2 -->
+            <el-input placeholder="请输入年龄" v-model="formUser.age"></el-input>
+          </el-form-item>
+        </el-col>
+      </el-row>
+        <!-- 性别 -->
+        <el-row>
+          <el-col :span="12">
+            <el-form-item label="性别" prop="sex">
+              <!-- 坑3 -->
+              <el-select v-model="formUser.sex" placeholder="请选择">
+                <el-option label="男" value="1" />
+                <el-option label="女" value="0" />
+              </el-select>
+            </el-form-item>
+          </el-col>
+
+          <el-col :span="12">
+            <el-form-item label="出生日期" prop="birth" v-model="formUser.birth">
+              <!-- 坑4 -->
+              <el-date-picker
+                v-model="a"
+                type="date"
+                placeholder="请输入"
+                style="width: 100%"
+            />
+            </el-form-item>
+          </el-col>
+        </el-row>
+
+        <el-row>
+          <el-form-item label="地址" prop="addr">
+            <el-input placeholder="请输入地址"  v-model="formUser.addr"></el-input>
+          </el-form-item>
+        </el-row>
+
+        <el-row style="justify-content:flex-end;">
+          <el-button type="primary" @click="handleCancel">取消</el-button>
+          <el-button type="primary" @click="onSubmit">确定</el-button>
+        </el-row>
+    </el-form>
+   
+    
+      
+
+      
+    
+   </el-dialog>
 
     <!-- 分页 -->
     <el-pagination 
@@ -126,6 +271,11 @@ onMounted(()=>{getUserData()})
 
 
 <style scoped lang="less">
+.user-header {
+  .el-button {
+    margin-bottom: 20px;
+  }
+}
 .table {
    width: 100%;
   //  background-color: red;

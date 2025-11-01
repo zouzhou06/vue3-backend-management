@@ -5,7 +5,9 @@ import userAPI from '../apis/mockData/user'
 
 Mock.mock('/home/getTableData','get',homeAPI.getTableData)
 Mock.mock('/home/getCountData','get',homeAPI.getCountData)
-Mock.mock('/home/getChartData','get',homeAPI.getChartData)
-// Mock.mock('/home/getUserData','get',userAPI.getUserList)
+// Mock.mock('/home/getChartData','get',homeAPI.getChartData)
+Mock.mock(/^\/api\/home\/getChartData/,'get',homeAPI.getChartData)
+
+
 Mock.mock(/^\/api\/home\/getUserData(\?.*)?$/,'get',userAPI.getUserList)
-// Mock.mock('/home/getUserData','get',(config) => userAPI.getUserList(config))
+Mock.mock(/^\/api\/user\/deleteUser(\?.*)?$/,'get',userAPI.deleteUser)

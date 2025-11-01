@@ -16,13 +16,22 @@ export default {
     },
     getChartData() {
         return request({
-            url:'/home/getChartData',
+            url:'/api/home/getChartData',
             method:'get',
         })
     },
     getUserData(data) {
         return request({
             url:'/api/home/getUserData',
+            method:'get',
+            data,
+            
+            
+        })
+    },
+    deleteUser(data) {
+        return request({
+            url:'/api/user/deleteUser',
             method:'get',
             data,
             
