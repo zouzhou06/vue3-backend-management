@@ -2,10 +2,10 @@
 import { ref,getCurrentInstance,onMounted, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import dayjs from 'dayjs'
+import { nextTick } from 'vue'
 
-const handleClick = () => {
-  console.log('click')
-}
+
+
 const tableData = ref([])
 const {proxy} = getCurrentInstance()
 const getUserData = async()=>{
@@ -105,7 +105,7 @@ const formUser = reactive({
 const rules = reactive({
   name: [
     { required: true, message: '姓名是必填项', trigger: 'blur' },
-    { min: 3, max: 5, message: '请输入3-5个字符', trigger: 'blur' },
+    { min: 1, max: 5, message: '请输入3-5个字符', trigger: 'blur' },
   ],
   sex: [
     {
@@ -152,6 +152,8 @@ const handleCancel = ()=>{
 const handleAdd = ()=>{
   dialogVisible.value = true
   action.value = 'add'
+  userForm.value.resetFields()
+
 }
 const userForm = ref(null)
 const onSubmit = ()=>{
@@ -162,14 +164,27 @@ const onSubmit = ()=>{
       
       formUser.birth = dayjs(formUser.birth).format('YYYY-MM-DD')
       try {
-        await proxy.$api.addUser(formUser)
-        ElMessage({
-          type:'success',
-          message:'新增成功！'
-        })
-        dialogVisible.value = false
-        userForm.value.resetFields()
-        getUserData()
+        if(action.value === 'add') {
+          await proxy.$api.addUser(formUser)
+          ElMessage({
+            type:'success',
+            message:'新增成功！'
+          })
+          dialogVisible.value = false
+          userForm.value.resetFields()
+          getUserData()
+          }
+        else if(action.value === 'edit') {
+          await proxy.$api.editUser(formUser)
+          ElMessage({
+            type:'success',
+            message:'编辑成功！'
+          })
+          dialogVisible.value = false
+          userForm.value.resetFields()
+          getUserData()
+        }
+        
       }
       catch(err) {
         ElMessage({
@@ -180,6 +195,18 @@ const onSubmit = ()=>{
     }
     
   })
+}
+// 编辑
+const handleEdit = (val)=>{
+  action.value = 'edit'
+  dialogVisible.value = true
+  nextTick(()=>{
+    Object.assign(formUser,val)
+    if(typeof val.birth === 'string') {
+    formUser.birth = new Date(val.birth)
+  }
+  })
+ 
 }
 onMounted(()=>{getUserData()})
 </script>
@@ -215,7 +242,7 @@ onMounted(()=>{getUserData()})
       
       <el-table-column fixed="right" label="Operations" min-width="120">
         <template #default="scope">
-          <el-button type="primary" size="small" @click="handleClick">编辑</el-button>
+          <el-button type="primary" size="small" @click="handleEdit(scope.row)">编辑</el-button>
           <el-button  type="danger" size="small" @click="handleDelete(scope.row)">删除</el-button>
         </template>
       </el-table-column>

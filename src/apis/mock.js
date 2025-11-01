@@ -13,3 +13,4 @@ Mock.mock(/^\/api\/home\/getUserData(\?.*)?$/,'get',userAPI.getUserList)
 Mock.mock(/^\/api\/user\/deleteUser(\?.*)?$/,'get',userAPI.deleteUser)
 
 Mock.mock(/^\/api\/user\/addUser/,'post',userAPI.createUser)
+Mock.mock(/^\/api\/user\/editUser/,'post',userAPI.updateUser)

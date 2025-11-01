@@ -44,5 +44,12 @@ export default {
       method: 'post',
       data: params
     })
+    },
+    editUser(params) {
+    return request({
+      url: '/api/user/editUser',
+      method: 'post',
+      data: params
+    })
   },
 }
