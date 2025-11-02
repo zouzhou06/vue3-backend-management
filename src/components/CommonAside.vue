@@ -1,6 +1,6 @@
 <template>
  <el-aside :width="width">
-    <el-menu
+    <el-menu :default-active="activeMenu"
     background-color="#545c64"
     text-color="#fff"
     
@@ -14,6 +14,7 @@
     v-for="item in noChildren"
     :index="item.path"
     :key="item.path"
+    @click="handleMenu(item)"
     
     
     >
@@ -52,9 +53,12 @@
 
 <script setup>
 import {useAllDataStore} from '../stores/index'
-
+import { useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
+const route = useRoute()
+const router = useRouter()
 import { computed,ref } from 'vue';
-
+const activeMenu =computed(() => route.path)
 
 const list =ref([
       	{
@@ -107,6 +111,11 @@ const isCollapse = computed(()=>store.state.isCollapse)
 const width = computed(()=>store.state.isCollapse ? '64px' : '180px')
 const clickMenu = ()=>{
     router.push(item.path)
+}
+const handleMenu = (item)=>{
+    router.push(item.path)
+    store.selectMenu(item)
+
 }
 </script>
 
